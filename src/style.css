@@ -131,11 +131,12 @@ html { scroll-padding-top:calc(var(--nav-height) + 8px) }
 .file-meta i { color:#879d9e; margin:0 3px }
 .file-caption h4 { font-size:19px; letter-spacing:-.035em; margin:4px 0 12px }
 .file-caption h4 button { text-align:left; font-weight:inherit }
-.file-selection { border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; min-height:43px }
+.file-selection { border-top:1px solid var(--line); display:flex; flex-wrap:wrap; align-items:center; column-gap:8px; min-height:43px }
+.file-selection .version { white-space:normal; margin-block:4px }
 .version { color:#42595e; border:1px solid var(--line); display:inline-flex; align-items:center; gap:5px; font-size:12px; line-height:1.3; padding:3px 7px; background:#f0f5f3; border-radius:4px; white-space:nowrap }
 .version svg { width:12px; height:12px }
 .tick { position:relative; display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:14px; min-height:44px }
-.file-selection .tick { font-size:12px; color:var(--hover) }
+.file-selection .tick { margin-inline-start:auto; font-size:12px; color:var(--hover) }
 .tick input { position:absolute; opacity:0; width:18px; height:18px; margin:0 }
 .check-box { display:grid; place-items:center; width:17px; height:17px; flex:none; border:1px solid #768e90; border-radius:4px; color:white; background:var(--paper) }
 .check-box svg { width:13px; height:13px; stroke-width:2.5 }

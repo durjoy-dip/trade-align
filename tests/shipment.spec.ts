@@ -301,6 +301,41 @@ test.describe('touch workbench', () => {
 })
 
 for (const width of [360,390,430,768,1024,1280,1440]) {
+  test('unreadable packing card keeps its status and checkbox visible at ' + width + 'px', async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: width < 768 ? 844 : 960 })
+    await page.goto('/#resolve')
+    await revise(page, 'Review revised invoice')
+    await revise(page, 'Review unreadable replacement')
+    await nav(page, 'Documents').click()
+
+    const card = page.locator('.file-card.packing')
+    const version = card.locator('.version')
+    const label = card.locator('label')
+    const checkbox = card.getByRole('checkbox')
+    await page.evaluate(() => document.fonts.ready)
+    await card.scrollIntoViewIfNeeded()
+    await expect(version).toHaveText('v2-U · Unreadable page 2 fields')
+    const bounds = (await card.boundingBox())!
+    for (const control of [version, label]) {
+      const box = (await control.boundingBox())!
+      expect(box.x).toBeGreaterThanOrEqual(bounds.x)
+      expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width)
+      expect(box.y).toBeGreaterThanOrEqual(bounds.y)
+      expect(box.y + box.height).toBeLessThanOrEqual(bounds.y + bounds.height)
+      expect(await control.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    }
+    const badge = (await version.boundingBox())!
+    const selection = (await label.boundingBox())!
+    expect(badge.x + badge.width <= selection.x || badge.y + badge.height <= selection.y).toBe(true)
+
+    await checkbox.uncheck()
+    await expect(button(page, 'Compare documents')).toBeDisabled()
+    await checkbox.check()
+    await expect(checkbox).toHaveAccessibleName('Packing list Selected')
+    await expect(button(page, 'Compare documents')).toBeEnabled()
+    await card.screenshot({ path: testInfo.outputPath('unreadable-packing-card.png') })
+  })
+
   test('responsive workspaces at ' + width + 'px', async ({ page }, testInfo) => {
     const errors: string[] = []
     const external: string[] = []

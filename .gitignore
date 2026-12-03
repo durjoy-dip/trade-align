@@ -154,4 +154,19 @@ vite.config.ts.timestamp-*
 # Nx (https://nx.dev/)
 .nx/cache
 .nx/workspace-data
+
+# Private competition planning and local browser test output
+/.planning/
+/test-results/
+/playwright-report/
 .nx/migrate-runs
+
+# Local credentials and private keys
+.aws/
+.ssh/
+*.key
+*.pem
+*.p12
+*.pfx
+credentials.json
+secrets.json

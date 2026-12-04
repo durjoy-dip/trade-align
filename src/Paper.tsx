@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, FileText, Maximize2, PackageOpen } from 'luc
 import { docCodes, docNames, invoicePages, invoiceTotals, packingEditions, packingFirstPage, packingSecondPage, pairs, versionLabel, type CheckId, type Doc, type PageNumber, type Snapshot } from './fixture'
 import { Modal } from './ui'
 
-export type Source = { doc: Doc; page: PageNumber; target?: string; edition?: Snapshot; agreed?: boolean }
+export type Source = { doc: Doc; page: PageNumber; target?: string; edition?: Snapshot; agreed?: boolean; scrollToTarget?: boolean }
 export const DocIcon = ({ doc }: { doc: Doc }) => doc === 'invoice' ? <FileText /> : <PackageOpen />
 
 function FieldValue({ value }: { value?: string }) {
@@ -63,13 +63,14 @@ export function sourceTarget(check: CheckId, doc: Doc, page: PageNumber) {
   return page === 2 ? 'weights' : undefined
 }
 
-export function DocumentScroll({ doc, page, snapshot, target, agreed, jump = 0 }: Source & { snapshot: Snapshot; jump?: number }) {
+export function DocumentScroll({ doc, page, snapshot, target, agreed, scrollToTarget = true, jump = 0 }: Source & { snapshot: Snapshot; jump?: number }) {
   const ref = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const scroller = ref.current
     if (!scroller) return
     function showPage(container: HTMLDivElement) {
       container.scrollTop = 0
+      if (!scrollToTarget || !target) return
       const key = target === 'weights' ? 'cartons' : target
       const element = Array.from(container.querySelectorAll<HTMLElement>('[data-line]')).find(el => el.dataset.line === key)
       if (element && (page === 2 || element.getBoundingClientRect().bottom > container.getBoundingClientRect().bottom - 8)) {
@@ -82,17 +83,17 @@ export function DocumentScroll({ doc, page, snapshot, target, agreed, jump = 0 }
       const frame = requestAnimationFrame(() => showPage(scroller))
       return () => cancelAnimationFrame(frame)
     }
-  }, [doc, page, target, jump, snapshot])
+  }, [doc, page, target, jump, snapshot, scrollToTarget])
   return <div className="doc-scroll" ref={ref} tabIndex={0} role="region" aria-label={docNames[doc] + ' scrollable source'}>
     <Paper doc={doc} page={page} snapshot={snapshot} target={target} agreed={agreed} />
   </div>
 }
 
 export function SourceDialog({ source, snapshot, close }: { source: Source; snapshot: Snapshot; close: () => void }) {
-  const [page, setPage] = useState(source.page)
+  const [current, setCurrent] = useState(source)
   return <Modal title={docNames[source.doc]} meta={'EC-026 · ' + versionLabel(pairs[snapshot][source.doc])} close={close} wide
-    footer={<div className="dialog-paging"><span>{docCodes[source.doc]} · EC-026</span><Pager page={page} setPage={setPage} name={source.doc} /></div>}>
-    <DocumentScroll agreed={source.agreed} doc={source.doc} page={page} target={page === source.page ? source.target : undefined} snapshot={snapshot} />
+    footer={<div className="dialog-paging"><span>{docCodes[source.doc]} · EC-026</span><Pager page={current.page} setPage={page => setCurrent({ ...source, page, target: page === source.page ? source.target : undefined, scrollToTarget: false })} name={source.doc} /></div>}>
+    <DocumentScroll {...current} snapshot={snapshot} />
   </Modal>
 }
 

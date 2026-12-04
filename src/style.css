@@ -9,6 +9,7 @@
   --ocean:#062a4a; --teal:#0d7f7b; --hover:#086d69; --aqua:#36d9c6; --mint:#d7f9ee;
   --ground:#f0f5f4; --paper:#fff; --ink:#142b36; --secondary:#52656b; --line:#d3dfdf;
   --conflict:#b42318; --manual:#8a5500; --agree:#16794b;
+  --agree-fill:#e4f4e9; --agree-ink:#14573a;
   --surface:#f9fbfa; --selection:#e3f1ee; --line-dark:#a4b7b7; --muted:#405b61;
   --edge:clamp(20px, 3.6vw, 56px); --max:1552px; --radius:12px; --nav-height:73px;
   font-family:Inter, system-ui, sans-serif; color:var(--ink); background:var(--ground);
@@ -72,7 +73,7 @@ html { scroll-padding-top:calc(var(--nav-height) + 8px) }
 .text-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; color:var(--hover); font-size:13px; font-weight:550 }
 .text-button:hover, .file-caption h4 button:hover { text-decoration:underline; text-underline-offset:4px }
 .text-button svg { width:16px; height:16px }
-.icon-button { width:40px; height:40px; flex:none; display:grid; place-items:center; border-radius:6px; color:var(--secondary) }
+.icon-button { width:44px; height:44px; flex:none; display:grid; place-items:center; border-radius:6px; color:var(--secondary) }
 .eyebrow, .micro { color:var(--secondary); font-size:13px; font-weight:500 }
 .eyebrow { display:flex; align-items:center; gap:8px; margin-bottom:8px }
 .eyebrow svg { width:16px; height:16px; color:var(--teal) }
@@ -124,7 +125,7 @@ html { scroll-padding-top:calc(var(--nav-height) + 8px) }
 .thumbnail .line-table { font-size:10px }
 .thumbnail .line-table thead th, .thumbnail .line-table small { font-size:9px }
 .preview-affordance { position:absolute; top:10px; right:10px; display:grid; place-items:center; width:28px; height:28px; border:1px solid #b3c9c6; border-radius:5px; color:#345a5e; background:#f5faf6 }
-.preview-affordance svg { width:14px; height:14px }
+.preview-affordance svg { width:16px; height:16px }
 .file-preview:hover .preview-affordance { background:var(--paper); color:var(--teal) }
 .file-caption { padding:15px 18px 4px }
 .file-meta { font-size:12px; color:var(--secondary) }
@@ -174,13 +175,16 @@ html { scroll-padding-top:calc(var(--nav-height) + 8px) }
 .check-options button strong { display:block; font-size:14px; font-weight:550; line-height:1.35; color:var(--ink); margin-bottom:6px }
 .check-options button[aria-pressed=true] { background:#d4e9e3; border-color:#a9ccc1; box-shadow:inset 3px 0 var(--teal); color:var(--hover) }
 .check-options button:hover { background:#ddebe6 }
-.status, .issue-state { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:550; line-height:1.4; white-space:nowrap }
+.status, .issue-state { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:550; line-height:1.4; white-space:nowrap }
 .status svg, .issue-state svg { width:14px; height:14px }
 .conflict { color:var(--conflict) }
 .agree { color:var(--agree) }
+.status.agree { color:var(--agree-ink) }
+.status.agree svg { color:var(--agree) }
 .manual { color:var(--manual) }
 .rail-foot { display:flex; align-items:flex-start; gap:9px; padding:14px 6px 6px; border-top:1px solid #cddbd6 }
 .rail-foot > svg { color:var(--secondary); width:16px; height:16px; margin-top:2px }
+.rail-foot .counts { display:grid; justify-items:start; gap:4px }
 .rail-foot strong { display:block; font-size:13px; font-weight:550; margin-bottom:4px }
 .counts { display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px 12px; font-size:12px; font-weight:500 }
 .counts > span { display:inline-flex; gap:5px; align-items:center }
@@ -201,37 +205,42 @@ html { scroll-padding-top:calc(var(--nav-height) + 8px) }
 .reading-label { color:#3e605a; font-size:13px; font-weight:550 }
 .reading-pair strong { color:var(--ocean); font-size:clamp(26px,2.8vw,42px); line-height:1.2; letter-spacing:-.055em; font-weight:550 }
 .reading-pair small { font-size:15px; letter-spacing:0; color:var(--muted); font-weight:450 }
+.weight-readings { display:flex; flex-wrap:wrap; gap:0 10px; font-size:13px; color:var(--secondary) }
+.weight-readings span { white-space:nowrap }
 .reading-ref { margin-top:3px; font-size:12px; color:var(--hover); display:inline-flex; gap:5px; align-items:center }
 .reading-ref svg { width:13px; height:13px }
 .reading-divider { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:26px; height:26px; border:1px solid #bdd1ca; border-radius:50%; background:#e3eeea; display:grid; place-items:center; color:#51746c; pointer-events:none }
 .reading-divider svg { width:14px; height:14px }
 .finding-note { font-size:14px; color:var(--muted); line-height:1.55; margin-top:10px }
-.alias-review { display:flex; width:100%; align-items:center; gap:8px; text-align:left; padding:7px 12px; min-height:40px; margin-top:10px; border:1px solid var(--line); border-radius:6px; background:var(--surface); font-size:13px }
+.alias-review { display:flex; align-items:center; gap:8px; padding:4px 6px 4px 12px; margin-top:10px; border:1px solid var(--line); border-radius:6px; background:var(--surface); font-size:13px }
 .alias-review > svg { color:var(--teal) }
-.alias-review strong { font-size:12px; color:var(--secondary); padding-left:8px; border-left:1px solid var(--line); font-weight:450 }
-.alias-action { margin-left:auto; color:var(--hover); font-weight:550 }
-.alias-review:hover { background:#edf6f1 }
+.alias-review > div { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 8px }
+.alias-review strong { font-size:12px; color:var(--secondary); font-weight:450 }
+.alias-action { flex:none; margin-left:auto; min-height:32px; padding:4px 10px; border:1px solid var(--line-dark); border-radius:5px; background:var(--surface); color:var(--hover); font-size:13px; font-weight:550 }
+.alias-action:hover { background:var(--selection); border-color:var(--hover) }
 .source-area { margin-top:22px; scroll-margin-top:12px }
-.source-links { display:flex; flex-wrap:wrap; gap:0 14px; margin:3px 0 6px }
-.source-links button { display:flex; gap:5px; align-items:center; font-size:13px; color:var(--hover); min-height:32px }
-.source-links button:hover { text-decoration:underline }
-.source-links svg { width:13px; height:13px }
+.source-links { display:flex; flex-wrap:wrap; gap:0 4px; margin:4px 0 }
+.source-links button { display:flex; gap:6px; align-items:center; padding:4px 8px; border-radius:4px; font-size:13px; font-weight:550; color:var(--hover); min-height:36px }
+.source-links button:hover, .source-links button:focus-visible { background:var(--selection); text-decoration:underline; text-underline-offset:3px }
+.source-links svg { width:16px; height:16px }
 .pane-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
 .source-pane { border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#e5edeb }
 .pane-title, .pane-tools { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; min-height:42px; background:#f8fbf9 }
-.pane-title { border-bottom:1px solid var(--line) }
+.pane-title { border-bottom:1px solid var(--line); flex-wrap:wrap }
+.pane-title .version { white-space:normal }
 .pane-title span:first-child { display:flex; align-items:center; gap:7px; font-weight:550; font-size:14px }
 .pane-title svg { width:16px; height:16px; color:var(--teal) }
 .pane-tools { border-top:1px solid var(--line); padding:2px 8px; }
-.pager { display:inline-flex; gap:2px; align-items:center; font-size:12px; color:var(--secondary); white-space:nowrap }
+.pager { display:inline-flex; gap:4px; align-items:center; font-size:13px; color:var(--secondary); white-space:nowrap }
 .pager button { width:44px; height:44px; display:grid; place-items:center; border-radius:4px; color:var(--ink) }
+.pager button:not(:disabled) svg { background:var(--surface); border:1px solid var(--line-dark); border-radius:4px; color:var(--hover); width:28px; height:28px; padding:4px }
 .pager button:not(:disabled):hover { background:var(--selection) }
 .pager button:disabled { color:#a6b6b4 }
 .pager svg { width:16px; height:16px }
 .doc-scroll { height:clamp(310px,40vh,480px); overflow:auto; overscroll-behavior:contain; padding:12px; background:#e2eae7; scrollbar-color:#9fb5af #e2eae7; scrollbar-width:thin }
 .doc-scroll:focus-visible { outline-offset:-3px }
 .paper { min-width:0; background:var(--paper); border:1px solid #d0dcda; padding:clamp(14px,1.5vw,24px); color:#223c47; box-shadow:0 1px 3px #203b4112; min-height:400px; display:flex; flex-direction:column }
-.paper-id, .paper-meta, .paper-subhead, .paper-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:11px; color:var(--secondary) }
+.paper-id, .paper-meta, .paper-subhead, .paper-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12px; color:var(--secondary) }
 .paper-maker { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#173f50 }
 .paper-maker b { padding:2px 4px; border:1px solid #64838c; font-size:10px; line-height:1.35; font-weight:600 }
 .paper h3 { font-size:clamp(19px,1.65vw,24px); margin:14px 0 4px; letter-spacing:-.04em }
@@ -249,9 +258,9 @@ html { scroll-padding-top:calc(var(--nav-height) + 8px) }
 .line-table tbody tr { border-bottom:1px solid #dbe4e1 }
 .line-table tbody th { font-weight:500 }
 .marked-value { font-weight:650; font-size:1.15em; border-bottom:2px solid currentColor }
-.line-table tbody small { display:block; font-size:10px; color:var(--secondary); margin-top:3px }
+.line-table tbody small { display:block; font-size:12px; color:var(--secondary); margin-top:3px }
 .marked { --evidence-fill:#edf2f4; --indicator-color:var(--secondary); background:var(--evidence-fill); color:var(--ink) }
-.agreed-source .marked { --evidence-fill:#e4f4e9; --indicator-color:var(--agree); color:#14573a }
+.agreed-source .marked { --evidence-fill:var(--agree-fill); --indicator-color:var(--agree); color:var(--agree-ink) }
 .line-table .marked > th, .ledger .marked { position:relative }
 /* Extend the highlight into the paper margin so the text columns stay fixed. */
 .line-table .marked > th::before, .ledger .marked::before {
@@ -284,7 +293,8 @@ html { scroll-padding-top:calc(var(--nav-height) + 8px) }
 .calculation button svg { width:14px; height:14px }
 .calculation button:hover span { text-decoration:underline }
 .calculation strong { text-align:right }
-.calc-result { color:var(--ocean); padding-top:12px }
+.calc-result { color:var(--ocean); background:#edf3f1; border-color:var(--line-dark); padding:10px 8px; font-weight:550 }
+.calc-result[data-status="Agrees"] { background:var(--agree-fill); color:var(--agree-ink) }
 .calc-result strong { font-size:18px }
 .mobile-check, .mobile-doc-tabs { display:none }
 @media (min-width:851px) {

@@ -1,7 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+const button = (scope: Page | Locator, name: string) => scope.getByRole('button', { name, exact: true })
 const nav = (page: Page, name: string) => page.getByRole('navigation').getByRole('link', { name, exact: true })
 
 async function confirmMatch(page: Page) {
@@ -24,6 +24,46 @@ async function revise(page: Page, action: string) {
 }
 async function expectCounts(page: Page, ...labels: string[]) {
   await expect(page.locator('.summary-counts .counts > span')).toHaveText(labels)
+}
+
+test('calculation totals use the source agreement color only for verified checks', async ({ page }) => {
+  await page.goto('/#compare/packing')
+  await button(page, 'Printed total').click()
+  const result = page.locator('.calc-result')
+  const agreedFill = await page.locator('[data-line=pieces].marked').evaluate(el => getComputedStyle(el).backgroundColor)
+  await expect(result).toHaveCSS('background-color', agreedFill)
+  await page.getByRole('button', { name: 'Invoice arithmetic Conflict' }).click()
+  await expect(result).not.toHaveCSS('background-color', agreedFill)
+  await button(page, 'Review findings').click()
+  await revise(page, 'Review revised invoice')
+  await page.getByRole('button', { name: 'Invoice arithmetic Agrees' }).click()
+  await expect(result).toHaveCSS('background-color', agreedFill)
+  await button(page, 'Review findings').click()
+  await revise(page, 'Review unreadable replacement')
+  await page.getByRole('button', { name: 'Packing-list consistency Manual review' }).click()
+  await expect(result).toContainText('Unverified')
+  await expect(result).not.toHaveCSS('background-color', agreedFill)
+})
+
+for (const width of [360, 390, 430, 440, 768, 1024, 1280, 1440]) {
+  test('post-revision card positioning at ' + width + 'px', async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 440 ? 956 : width < 768 ? 844 : 960 })
+    await page.goto('/#resolve')
+    for (const action of ['Review revised invoice', 'Review unreadable replacement', 'Review legible replacement']) {
+      await revise(page, action)
+      const card = action === 'Review revised invoice' ? page.locator('.issue').last() : page.locator('.review-summary')
+      await expect(card.getByRole('heading').first()).toBeFocused()
+      const position = await card.evaluate(el => {
+        const top = el.getBoundingClientRect().top
+        const navBottom = document.querySelector('.app-header')!.getBoundingClientRect().bottom
+        const scrollLimit = document.documentElement.scrollHeight - innerHeight
+        const desiredScroll = scrollY + top - navBottom - 16
+        return { gap: top - navBottom, scroll: scrollY, expected: Math.max(0, Math.min(scrollLimit, desiredScroll)) }
+      })
+      expect(position.gap).toBeGreaterThanOrEqual(12)
+      expect(Math.abs(position.scroll - position.expected)).toBeLessThanOrEqual(1)
+    }
+  })
 }
 test('authored multipage documents, pair selection and keyboard recovery', async ({ page }) => {
   await page.goto('/')
@@ -182,7 +222,10 @@ for (const width of [360, 1440]) {
     await page.getByRole('button', { name: /T31 \/ R31 style match/ }).click()
     await audit()
     await page.keyboard.press('Escape')
+    await page.goto('/#compare/weights')
+    await audit()
     await nav(page, 'Resolve').click()
+    await page.getByRole('button', { name: 'Cartons and weights Agrees' }).hover()
     await audit()
     await button(page, 'Review revised invoice').click()
     await audit()
@@ -208,6 +251,25 @@ test('mobile source tabs retain independent scroll and exact source jumps', asyn
   expect(bounds!.y).toBeLessThan(350)
   await button(page, 'P3 · Cartons 36–59').click()
   await expect(slot.locator('.marked')).toContainText('576')
+})
+
+test('ordinary document paging starts at the top and source links still locate evidence', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 720 })
+  await page.goto('/#compare/arithmetic')
+  const pane = page.locator('.source-pane')
+  await button(page, 'Grand total').click()
+  await expect(pane.locator('[data-line=grand]')).toBeInViewport()
+  await button(pane, 'Previous invoice page').click()
+  await button(pane, 'Next invoice page').click()
+  expect(await pane.locator('.doc-scroll').evaluate(el => el.scrollTop)).toBe(0)
+  await button(page, 'Grand total').click()
+  expect(await pane.locator('.doc-scroll').evaluate(el => el.scrollTop)).toBeGreaterThan(0)
+  await button(pane, 'Full page').click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.locator('[data-line=grand]')).toBeInViewport()
+  await button(dialog, 'Previous invoice page').click()
+  await button(dialog, 'Next invoice page').click()
+  expect(await dialog.locator('.doc-scroll').evaluate(el => el.scrollTop)).toBe(0)
 })
 
 test('laptop recording viewport shows the opening evidence and restores the last check', async ({ page }, testInfo) => {

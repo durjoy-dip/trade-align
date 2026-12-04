@@ -87,7 +87,7 @@ function App() {
       {view === 'Documents' && <Documents snapshot={snapshot} selected={selected} select={select} compare={() => go('Compare', 'style')} inspect={setSource} />}
       {view === 'Compare' && <Compare snapshot={snapshot} confirmed={confirmed} match={match} setMatch={value => { setMatch(value); setMessage(value === 'Confirmed' ? 'Style match confirmed. Sample findings updated.' : 'Style match left in manual review.') }}
         check={route.check} selectCheck={check => go('Compare', check)} resolve={() => go('Resolve')} inspect={setSource} />}
-      {view === 'Resolve' && <Resolve snapshot={snapshot} confirmed={confirmed} apply={value => {
+      {view === 'Resolve' && <Resolve snapshot={snapshot} match={match} apply={value => {
         setSnapshot(value)
         const outcome = reviewCounts(value, confirmed).map(item => item.text).join(', ')
         setMessage('Simulated rerun complete. Invoice ' + pairs[value].invoice + ', packing list ' + pairs[value].packing + '. ' + outcome + '.')

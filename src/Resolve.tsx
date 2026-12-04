@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { AlertTriangle, ArrowLeftRight, BookOpen, Check, CheckCheck, CircleCheck, ClipboardCheck, FileClock, FileText, GitPullRequest, History, ListChecks, Package, RotateCw, UserRound } from 'lucide-react'
-import { checks, pairs, resultFor, type PageNumber, type CheckId, type Snapshot } from './fixture'
+import { checks, pairs, resultFor, type PageNumber, type CheckId, type MatchDecision, type Snapshot } from './fixture'
 import { Pager, Paper, type Source } from './Paper'
 import { Counts, Modal, PairLabel, StatusLabel, Tick } from './ui'
 
@@ -43,9 +43,9 @@ function RevisionDialog({ revision, close, apply }: { revision: Revision; close:
 }
 
 interface Props {
-  snapshot: Snapshot; confirmed: boolean; apply: (snapshot: Snapshot) => void; compare: (check?: CheckId) => void; inspect: (source: Source) => void
+  snapshot: Snapshot; match: MatchDecision; apply: (snapshot: Snapshot) => void; compare: (check?: CheckId) => void; inspect: (source: Source) => void
 }
-export default function Resolve({ snapshot, confirmed, apply, compare, inspect }: Props) {
+export default function Resolve({ snapshot, match, apply, compare, inspect }: Props) {
   const [revision, setRevision] = useState<Revision | null>(null)
   const previousSnapshot = useRef(snapshot)
   const summary = useRef<HTMLHeadingElement>(null)
@@ -54,9 +54,13 @@ export default function Resolve({ snapshot, confirmed, apply, compare, inspect }
     if (snapshot === previousSnapshot.current) return
     previousSnapshot.current = snapshot
     const destination = snapshot === 'invoiceFixed' ? packingHeading.current : summary.current
-    destination?.focus({ preventScroll: true })
-    destination?.scrollIntoView({ block: matchMedia('(max-width:700px)').matches ? 'start' : 'nearest', behavior: 'instant' })
+    if (!destination) return
+    destination.focus({ preventScroll: true })
+    const card = destination.closest('article, aside')!
+    const navbar = document.querySelector('.app-header')!
+    window.scrollBy({ top: card.getBoundingClientRect().top - navbar.getBoundingClientRect().bottom - 16, behavior: 'instant' })
   }, [snapshot])
+  const confirmed = match === 'Confirmed'
   const invoiceDone = snapshot !== 'initial'
   const quantityDone = snapshot === 'corrected' && confirmed
   const damaged = snapshot === 'unreadable'
@@ -79,7 +83,7 @@ export default function Resolve({ snapshot, confirmed, apply, compare, inspect }
       <article className="issue"><div className="issue-top"><span className="issue-symbol"><Package /></span><div><p className="micro">PO 7402 · Navy rib tee</p><h3 ref={packingHeading} tabIndex={-1}>{confirmed ? 'Quantity mismatch · Carton 60' : 'Quantity review · Carton 60'}</h3></div>
         <span className={'issue-state ' + (quantityDone ? 'agree' : issueStatus === 'Manual review' ? 'manual' : 'conflict')}>{quantityDone ? <CircleCheck /> : <AlertTriangle />}{quantityDone ? 'Resolved' : 'Open'}</span></div>
         <div className="issue-body"><div className="issue-values"><div><small>Invoiced</small><strong>600 <em>pcs</em></strong></div><ArrowLeftRight /><div><small>{damaged ? 'PL v2-U subtotal' : 'Packed · ' + pairs[snapshot].packing}</small><strong>{damaged ? 'Illegible' : snapshot === 'corrected' ? '600' : '588'} <em>{!damaged && 'pcs'}</em></strong></div></div>
-          <p>{confirmed && !quantityDone && !damaged && <strong className="difference conflict">12-piece difference</strong>}{damaged ? 'Request a legible page 2 from the packing-list issuer. The readable footer cannot settle the original 12-piece discrepancy.' : !confirmed ? 'The T31/R31 mapping awaits human confirmation. Verify the buyer’s style reference before settling this finding.' : quantityDone ? 'Dispatch confirmed 24 pieces in carton 60. The revised packing list now accounts for all 600 navy tees.' : 'Ask dispatch to check the physical tally for carton 60 and the issuer to confirm the packing breakdown.'}</p>
+          <p>{confirmed && !quantityDone && !damaged && <strong className="difference conflict">12-piece difference</strong>}{damaged ? 'Request a legible page 2 from the packing-list issuer. The readable footer cannot settle the original 12-piece discrepancy.' : !confirmed ? (match === 'Rejected' ? 'The reviewer rejected the T31/R31 match. Revisit the buyer’s cross-reference to verify the style.' : 'Verify the buyer’s T31/R31 style reference before settling this finding.') : quantityDone ? 'Dispatch confirmed 24 pieces in carton 60. The revised packing list now accounts for all 600 navy tees.' : 'Ask dispatch to check the physical tally for carton 60 and the issuer to confirm the packing breakdown.'}</p>
           <p className="owner"><UserRound />Factory dispatch <i>·</i> Packing-list issuer</p>
           <div className="issue-actions">
             {!confirmed && <button className="btn secondary" onClick={() => compare('style')}>Review style match</button>}

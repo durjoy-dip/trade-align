@@ -13,7 +13,7 @@
 .issue-values > svg { color:#677e7c; width:16px; height:16px }
 .issue-body > p, .modal-body p { color:var(--secondary); font-size:14px }
 .owner { color:var(--muted); display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:13px }
-.issue-body .owner { padding-top:10px; font-size:12px }
+.issue-body .owner { padding-top:10px; font-size:13px }
 .owner svg { width:15px; height:15px }
 .issue-actions, .action-row { display:flex; align-items:center; flex-wrap:wrap; gap:6px 16px; margin-top:14px }
 .issue-actions .btn, .issue-actions .text-button { min-height:40px }
@@ -33,8 +33,9 @@
 .history h3 { font-size:15px; display:flex; align-items:center; gap:8px }
 .history h3 svg { width:16px; height:16px }
 .history p { font-size:13px; color:var(--secondary); margin-top:6px }
-.history > div { display:flex; gap:8px; padding-top:8px }
-.history > div > svg { color:var(--agree); margin-top:8px; width:15px; height:15px }
+.history > div { display:flex; align-items:flex-start; gap:8px; padding-top:10px }
+.history > div p { margin:0 }
+.history > div > svg { color:var(--agree); margin-top:2px; width:16px; height:16px }
 .history span, .history strong { display:block }
 .history strong { color:var(--ink); font-size:13px; font-weight:550 }
 .modal { padding:0; width:min(568px,calc(100% - 32px)); max-height:calc(100dvh - 40px); overflow:auto; overscroll-behavior:contain; border:1px solid #a7beb6; border-radius:12px; color:var(--ink); background:var(--surface); box-shadow:0 12px 64px #062a4a30 }
@@ -75,6 +76,7 @@
 .diff-table tbody { font-size:14px }
 .diff-table td:last-child { color:var(--ocean); font-weight:550; background:#edf2f4 }
 .revision-paper { border:1px solid var(--line); border-radius:6px }
+.revision-paper summary:focus-visible { outline-offset:-3px }
 .revision-paper summary { cursor:pointer; font-size:14px; color:var(--hover); padding:10px; min-height:44px }
 .revision-paper summary svg { width:15px; height:15px; margin:0 5px; vertical-align:middle }
 .revision-paper .paper { margin:8px }

@@ -81,9 +81,10 @@
   .calculation { margin-top:12px }
   .calculation button { flex-wrap:wrap }
   .dialog-actions { padding:4px 14px }
+  .dialog-actions .action-row { gap:8px }
+  .dialog-actions .btn { padding-inline:12px }
   .file-selection .version svg { display:none }
   .file-selection .tick { gap:5px }
-  .file-meta { font-size:11px }
   .preview-affordance { top:6px; right:6px; width:24px; height:24px }
   .shipment-details { display:block; padding:16px }
   .shipment-numbers { margin:10px 0 4px; border-top:1px solid var(--line); padding:12px 0 }
@@ -103,7 +104,6 @@
   .reading-label { font-size:12px }
   .source-area { scroll-margin-top:88px }
   .sources-heading > span { font-size:11px }
-  .source-links { gap:0 12px }
   .source-links button { min-height:44px }
   .mobile-doc-tabs { display:grid; grid-template-columns:1fr 1fr; padding:3px; border:1px solid #c5d5cf; border-radius:7px; background:#e4eeea; margin-bottom:8px }
   .mobile-doc-tabs button { min-height:44px; font-size:13px; font-weight:500; border-radius:4px; border:1px solid transparent }
@@ -115,8 +115,7 @@
   .paper { padding:12px; min-height:430px }
   .pane-tools button, .pager button, .text-button { min-height:44px }
   .pager button { min-width:40px }
-  .alias-review { min-height:44px; font-size:12px; padding:6px 8px; gap:6px }
-  .alias-review strong { padding-left:6px; font-size:11px }
+  .alias-action { min-height:44px }
   .resolve-grid { grid-template-columns:1fr }
   .issue-section .issue:last-child { margin-bottom:0 }
   .issue-symbol { display:grid }
@@ -131,7 +130,7 @@
   .modal .doc-scroll { padding:8px; height:60dvh }
   .modal .paper { padding:12px }
   .modal .line-table, .modal .ledger dl > div { font-size:13px }
-  .modal .line-table thead th, .modal .line-table tbody small { font-size:11px }
+  .modal .line-table thead th, .modal .line-table tbody small { font-size:12px }
   .diff-table td, .diff-table th { padding:8px 4px }
   .dialog-paging { padding:4px 8px }
   .modal .icon-button { width:44px; height:44px }

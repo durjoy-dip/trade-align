@@ -23,11 +23,11 @@ function finding(check: CheckId, snapshot: Snapshot, confirmed: boolean): { titl
     case 'packing': return { title: 'Carton detail and packing totals', readings: [
       { label: 'Row total', value: unclear ? 'Unverified' : pack.pieces, unit: unclear ? undefined : 'pcs', source: 'breakdown', ref: 'PL pp1–2 · P1–P7' },
       { label: 'Printed total', value: pack.pieces, unit: 'pcs', source: { doc: 'packing', page: 2, target: 'pieces' }, ref: 'PL p2 · Total pieces' },
-    ], note: unclear ? 'The total is legible, but P4 and the navy subtotal are unreadable. The printed footer alone cannot verify the row sum.' : 'Rows P1–P7 cover cartons 01–88 once each. The six style subtotals agree with the printed shipment total of ' + pack.pieces + ' pieces.' }
+    ], note: unclear ? 'The total is legible, but P4 and the navy subtotal are unreadable. The printed footer alone cannot verify the row sum.' : 'Rows P1–P7 cover cartons 01–88 and total ' + pack.pieces + ' pieces within the packing list. The Style and quantity check compares those quantities with the invoice.' }
     case 'weights': return { title: 'Carton and weight summaries', readings: [
       { label: 'Invoice footer', value: '88', unit: 'cartons', source: { doc: 'invoice', page: 2, target: 'weights' }, ref: 'CI p2 · Footer' },
       { label: 'Packing footer', value: '88', unit: 'cartons', source: { doc: 'packing', page: 2, target: 'weights' }, ref: 'PL p2 · Footer' },
-    ], note: 'Both page-2 footers state 88 cartons, 476.0 kg net and 520.0 kg gross for EC-026. These are recorded shipment weights.' }
+    ], note: 'Both page-2 footers agree on carton count and recorded shipment weights.' }
   }
 }
 
@@ -104,7 +104,7 @@ function Evidence({ check, snapshot, confirmed, match, setMatch, inspect }: Prop
     sourceArea.current?.querySelector('[data-pane="' + source.doc + '"]')?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
   }
   function pageTo(doc: Doc, page: PageNumber) {
-    setSources(old => ({ ...old, [doc]: { doc, page, target: sourceTarget(check, doc, page) } }))
+    setSources(old => ({ ...old, [doc]: { doc, page, target: sourceTarget(check, doc, page), scrollToTarget: false } }))
   }
   return <>
     <div className="finding-title"><div><p className="eyebrow">Simulated finding</p><h2>{content.title}</h2></div><StatusLabel status={status} /></div>
@@ -114,10 +114,12 @@ function Evidence({ check, snapshot, confirmed, match, setMatch, inspect }: Prop
         breakdown.current?.scrollIntoView({ block: 'center' })
       }} title={'Show source for ' + reading.label.toLowerCase()}>
       <span className="reading-label">{reading.label}</span><strong>{reading.value} <small>{reading.unit}</small></strong>
+      {check === 'weights' && <span className="weight-readings"><span>476.0 kg net</span><span>520.0 kg gross</span></span>}
       <span className="reading-ref"><Link2 />{reading.ref}</span>
     </button>)}<span className="reading-divider"><ArrowLeftRight /></span></div>
     <div className="finding-note">{status === 'Conflict' && <strong className="difference conflict">{check === 'arithmetic' ? 'USD 100 difference' : '12-piece difference'}</strong>}{!confirmed && check === 'style' && pairs[snapshot].packing === 'v1' && <strong className="difference">12-piece difference if matched</strong>}<p>{content.note}</p></div>
-    {check === 'style' && <button className="alias-review" onClick={() => setMatchOpen(true)}><Fingerprint /><span>T31 / R31 style match</span><strong>{match}</strong><span className="alias-action">Review</span></button>}
+    {check === 'style' && <div className="alias-review"><Fingerprint /><div><span id="match-title">T31 / R31 style match</span><strong id="match-decision">{match}</strong></div>
+      <button className="alias-action" aria-labelledby="match-action match-title" aria-describedby="match-decision" onClick={() => setMatchOpen(true)}><span id="match-action">Review match</span></button></div>}
     <div className="source-area" ref={sourceArea}><div className="sources-heading"><h3>Source evidence</h3><span><FileSearch />{check === 'arithmetic' ? 'Invoice check' : check === 'packing' ? 'Packing-list check' : 'Aligned excerpts'}</span></div>
       <div className="source-links" aria-label="Jump to source">{referenceLinks(check).map(([label, source]) =>
         <button key={label} onClick={() => locate(source)} title={docCodes[source.doc] + ' · Page ' + source.page}><Link2 />{label}</button>)}</div>
@@ -127,7 +129,7 @@ function Evidence({ check, snapshot, confirmed, match, setMatch, inspect }: Prop
         {singleDoc && <section className="calculation" tabIndex={-1} ref={breakdown}><h3>Calculation breakdown</h3>
           <p>{singleDoc === 'invoice' ? 'CI pp1–2 · I1–I6 and adjustments · USD' : 'PL pp1–2 · P1–P7 · Pieces'}</p>
           {calculationRows(singleDoc, snapshot).map(([label, value, page, target]) => <button key={label} onClick={() => locate({ doc: singleDoc, page, target })}><span><Link2 />{label}</span><strong>{value}</strong></button>)}
-          <div className="calc-result"><span>{singleDoc === 'invoice' ? 'Calculated total' : 'Row total'}</span><strong>{singleDoc === 'invoice' ? 'USD 13,200' : snapshot === 'unreadable' ? 'Unverified' : packingEditions[pairs[snapshot].packing].pieces + ' pcs'}</strong></div>
+          <div className="calc-result" data-status={status}><span>{singleDoc === 'invoice' ? 'Calculated total' : 'Row total'}</span><strong>{singleDoc === 'invoice' ? 'USD 13,200' : snapshot === 'unreadable' ? 'Unverified' : packingEditions[pairs[snapshot].packing].pieces + ' pcs'}</strong></div>
         </section>}</div>
       <div className="sr-only" role="status">{locationNote}</div>
     </div>

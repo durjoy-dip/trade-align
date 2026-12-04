@@ -20,7 +20,7 @@ export default function Documents({ snapshot, selected, select, compare, inspect
       <div className="section-heading"><div><p className="eyebrow"><Box />Fictional shipment</p>
         <h2 id="shipment-title">Shipment EC-026</h2>
         <p>Meghloom Apparel is reviewing invoice {pairs[snapshot].invoice} and packing list {versionLabel(pairs[snapshot].packing)}.</p>
-      </div><button className="btn secondary" disabled={count !== 2} onClick={compare}><ArrowRightLeft />Compare documents</button></div>
+      </div><button className="btn primary" disabled={count !== 2} onClick={compare}><ArrowRightLeft />Compare documents</button></div>
       <div className="shipment-grid"><div className="file-section">
         <div className="section-label"><h3>Source documents</h3><span><FileCheck2 />{count} of 2 selected</span></div>
         <div className="file-pair">{docs.map(doc => <article className={'file-card ' + doc} key={doc}>

@@ -112,6 +112,7 @@ dist
 
 # Serverless directories
 .serverless/
+/.vercel/
 
 # FuseBox cache
 .fusebox/
@@ -157,6 +158,7 @@ vite.config.ts.timestamp-*
 
 # Private competition planning and local browser test output
 /.planning/
+/TradeAlign_PLAN.md
 /test-results/
 /playwright-report/
 .nx/migrate-runs
